@@ -1,35 +1,30 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ScrollView, Alert, ActivityIndicator } from 'react-native';
-import { Text, Card, Button, useTheme, SegmentedButtons } from 'react-native-paper';
+import { View, StyleSheet, ScrollView, Alert, ActivityIndicator, ImageBackground } from 'react-native';
+import { Text, Card, Button, useTheme, IconButton } from 'react-native-paper';
 import { LocationService } from '../services/LocationService';
 import { PrayerService } from '../services/PrayerService';
 import CalendarTable from '../components/CalendarTable';
-import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
 
 const CalendarScreen = () => {
     const theme = useTheme();
-    const [viewMode, setViewMode] = useState('table'); // 'table' or 'wallpapers'
     const [loading, setLoading] = useState(true);
     const [ramadanData, setRamadanData] = useState([]);
     const [fetchError, setFetchError] = useState(null);
 
     useEffect(() => {
-        if (viewMode === 'table') {
-            loadRamadanData();
-        }
-    }, [viewMode]);
+        loadRamadanData();
+    }, []);
 
     const loadRamadanData = async () => {
         try {
             setLoading(true);
             setFetchError(null);
-            // 1. Get Location
             const loc = await LocationService.getLocation();
 
-            // 2. Fetch Ramadan Table (For next Ramadan, Year 1447)
+            // Year 1447
             const data = await PrayerService.getRamadanCalendar(loc.latitude, loc.longitude, loc.method, 1447);
-
             setRamadanData(data);
         } catch (e) {
             console.error("Calendar Load Error", e);
@@ -39,122 +34,128 @@ const CalendarScreen = () => {
                 const data = await PrayerService.getRamadanCalendar(fallback.latitude, fallback.longitude, fallback.method, 1447);
                 setRamadanData(data);
             } else {
-                setFetchError("Impossible de charger le calendrier.");
+                setFetchError("Unable to load calendar.");
             }
         } finally {
             setLoading(false);
         }
     };
 
-    const handleSave = () => {
-        Alert.alert("Info", "Fonctionnalité d'exportation PDF/Image à venir.");
+    const handleSave = async () => {
+        if (!ramadanData || ramadanData.length === 0) {
+            Alert.alert("Error", "No data to export.");
+            return;
+        }
+
+        try {
+            const htmlContent = `
+                <html>
+                <head>
+                    <style>
+                        table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+                        th { background-color: #1B7D2D; color: white; }
+                        tr:nth-child(even) { background-color: #f2f2f2; }
+                        h1 { text-align: center; color: #1B7D2D; }
+                    </style>
+                </head>
+                <body>
+                    <h1>Ramadan 1447 / 2026 Calendar</h1>
+                    <table>
+                        <tr>
+                            <th>Day</th>
+                            <th>Date</th>
+                            <th>Sahur</th>
+                            <th>Fajr</th>
+                            <th>Dhuhr</th>
+                            <th>Asr</th>
+                            <th>Maghrib</th>
+                            <th>Isha</th>
+                        </tr>
+                        ${ramadanData.map(day => `
+                            <tr>
+                                <td>${day.hijri.day}</td>
+                                <td>${day.gregorian.day}/${day.gregorian.month.number}</td>
+                                <td>${day.timings.Imsak.split(' ')[0]}</td>
+                                <td>${day.timings.Fajr.split(' ')[0]}</td>
+                                <td>${day.timings.Dhuhr.split(' ')[0]}</td>
+                                <td>${day.timings.Asr.split(' ')[0]}</td>
+                                <td><strong>${day.timings.Maghrib.split(' ')[0]}</strong></td>
+                                <td>${day.timings.Isha.split(' ')[0]}</td>
+                            </tr>
+                        `).join('')}
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const { uri } = await Print.printToFileAsync({ html: htmlContent });
+            await Sharing.shareAsync(uri, { UTI: '.pdf', mimeType: 'application/pdf' });
+        } catch (error) {
+            Alert.alert("Error", "Failed to generate PDF");
+            console.error(error);
+        }
     };
 
     return (
-        <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-            <View style={styles.header}>
-                <Text variant="headlineMedium" style={{ color: theme.colors.primary, fontWeight: 'bold' }}>Calendrier Ramadan</Text>
-                <Text variant="bodyMedium">1447 (2026)</Text>
-            </View>
-
-            <View style={{ paddingHorizontal: 20, marginBottom: 10 }}>
-                <SegmentedButtons
-                    value={viewMode}
-                    onValueChange={setViewMode}
-                    buttons={[
-                        {
-                            value: 'table',
-                            label: 'Horaires',
-                            icon: 'table'
-                        },
-                        {
-                            value: 'wallpapers',
-                            label: 'Fonds d\'écran',
-                            icon: 'image'
-                        },
-                    ]}
-                />
-            </View>
-
-            {viewMode === 'table' ? (
-                <View style={{ flex: 1 }}>
-                    {loading ? (
-                        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                            <ActivityIndicator size="large" color={theme.colors.primary} />
-                            <Text style={{ marginTop: 10 }}>Calcul des horaires...</Text>
-                        </View>
-                    ) : fetchError ? (
-                        <View style={{ padding: 20, alignItems: 'center' }}>
-                            <Text style={{ color: 'red' }}>{fetchError}</Text>
-                            <Button onPress={loadRamadanData}>Réessayer</Button>
-                        </View>
-                    ) : (
-                        <>
-                            <View style={{ padding: 10, alignItems: 'center' }}>
-                                <Text style={{ fontStyle: 'italic', color: 'gray', fontSize: 12 }}>
-                                    Horaires calculés pour la localisation GPS / Ville
-                                </Text>
-                            </View>
-                            <CalendarTable data={ramadanData} />
-                            <View style={{ padding: 10 }}>
-                                <Button mode="contained" onPress={handleSave} icon="download">
-                                    Télécharger le calendrier
-                                </Button>
-                            </View>
-                        </>
-                    )}
+        <ScrollView style={[styles.container, { backgroundColor: '#fff' }]}>
+            {/* Header Image Area */}
+            <ImageBackground
+                source={require('../../assets/mosque_bg.png')}
+                style={styles.headerImage}
+                imageStyle={{ opacity: 0.9 }}
+            >
+                <View style={styles.overlay}>
+                    <Text variant="headlineMedium" style={{ color: 'white', fontWeight: 'bold' }}>Ramadan Calendar</Text>
+                    <Button
+                        mode="contained"
+                        onPress={handleSave}
+                        icon="share-variant"
+                        buttonColor="rgba(255,255,255,0.2)"
+                        textColor="white"
+                        compact
+                        style={{ alignSelf: 'center', marginTop: 10 }}
+                    >
+                        Export PDF
+                    </Button>
                 </View>
-            ) : (
-                <WallpapersView handleSave={handleSave} />
-            )}
-        </View>
-    );
-};
+            </ImageBackground>
 
-// Extracted Wallpapers View (previous content)
-const WallpapersView = ({ handleSave }) => {
-    // ... Reusing previous wallpaper grid code essentially
-    const WALLPAPERS = [
-        { id: 1, source: require('../../assets/mosque_bg.png') },
-        { id: 2, source: require('../../assets/wallpaper1.png') },
-        { id: 3, source: require('../../assets/mosque_bg.png') },
-        { id: 4, source: require('../../assets/wallpaper1.png') },
-    ];
-
-    return (
-        <ScrollView contentContainerStyle={styles.wallpaperGrid}>
-            {WALLPAPERS.map((wp, index) => (
-                <Card key={index} style={styles.wallpaperItem} onPress={() => Alert.alert("Succès", "Fond d'écran enregistré !")}>
-                    <Card.Cover source={wp.source} style={styles.wallpaperImage} />
-                </Card>
-            ))}
+            <View style={{ flex: 1, backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, marginTop: -20, paddingTop: 10 }}>
+                {loading ? (
+                    <View style={{ padding: 40, alignItems: 'center' }}>
+                        <ActivityIndicator size="large" color={theme.colors.primary} />
+                        <Text style={{ marginTop: 10 }}>Calculating schedule...</Text>
+                    </View>
+                ) : fetchError ? (
+                    <View style={{ padding: 20, alignItems: 'center' }}>
+                        <Text style={{ color: 'red' }}>{fetchError}</Text>
+                        <Button onPress={loadRamadanData}>Retry</Button>
+                    </View>
+                ) : (
+                    <CalendarTable data={ramadanData} />
+                )}
+            </View>
         </ScrollView>
     );
-}
+};
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        paddingTop: 50,
     },
-    header: {
-        paddingHorizontal: 20,
-        marginBottom: 15,
+    headerImage: {
+        height: 200,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
-    wallpaperGrid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        paddingHorizontal: 10,
-        paddingBottom: 20,
-    },
-    wallpaperItem: {
-        width: '46%',
-        margin: '2%',
-        aspectRatio: 9 / 16,
-    },
-    wallpaperImage: {
-        flex: 1
-    },
+    overlay: {
+        backgroundColor: 'rgba(0,0,0,0.4)',
+        width: '100%',
+        height: '100%',
+        justifyContent: 'center',
+        alignItems: 'center',
+    }
 });
 
 export default CalendarScreen;

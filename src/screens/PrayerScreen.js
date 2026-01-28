@@ -43,7 +43,7 @@ const PrayerScreen = () => {
         } catch (e) {
             console.error(e);
             if (e.message === 'PERMISSION_DENIED') {
-                Alert.alert("Permission Refusée", "Nous utilisons la localisation par défaut (Casablanca).");
+                Alert.alert("Permission Denied", "We are using default location (Casablanca).");
                 // Fallback
                 const fallback = LocationService.getFallbackLocation();
                 setLocationInfo({ city: fallback.city, country: fallback.country });
@@ -60,7 +60,7 @@ const PrayerScreen = () => {
                 setPrayers(prayerList);
                 setMeta(data.meta);
             } else {
-                setError("Erreur de connexion. Vérifiez internet.");
+                setError("Connection Error. Please check internet.");
             }
         } finally {
             setLoading(false);
@@ -100,7 +100,7 @@ const PrayerScreen = () => {
     const onShareDua = async () => {
         try {
             await Share.share({
-                message: 'Dua de l\'Iftar: Dhahaba al-zama\'u wabtallat al-\'uruq wa thabata al-ajru in sha Allah.',
+                message: 'Iftar Dua: Dhahaba al-zama\'u wabtallat al-\'uruq wa thabata al-ajru in sha Allah.',
             });
         } catch (error) { }
     };
@@ -109,7 +109,7 @@ const PrayerScreen = () => {
         return (
             <View style={[styles.container, styles.center]}>
                 <ActivityIndicator size="large" color={theme.colors.primary} />
-                <Text style={{ marginTop: 20 }}>Détection de la position...</Text>
+                <Text style={{ marginTop: 20 }}>Detecting location...</Text>
             </View>
         );
     }
@@ -123,14 +123,14 @@ const PrayerScreen = () => {
             {/* Header */}
             <View style={styles.header}>
                 <View>
-                    <Text variant="headlineMedium" style={{ color: theme.colors.primary, fontWeight: 'bold' }}>Prières</Text>
+                    <Text variant="headlineMedium" style={{ color: theme.colors.primary, fontWeight: 'bold' }}>Prayer Times</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <IconButton icon="map-marker" size={16} iconColor="gray" style={{ margin: 0 }} />
                         <Text variant="bodyMedium" style={{ color: 'gray' }}>{locationInfo.city}, {locationInfo.country}</Text>
                     </View>
                     {meta && (
                         <Text variant="labelSmall" style={{ marginLeft: 5, color: 'lightgray' }}>
-                            Méthode: {meta.method.name}
+                            Method: {meta.method.name}
                         </Text>
                     )}
                 </View>
@@ -139,7 +139,7 @@ const PrayerScreen = () => {
             {error ? (
                 <View style={{ padding: 20 }}>
                     <Text style={{ color: 'red' }}>{error}</Text>
-                    <Button onPress={fetchPrayerData}>Réessayer</Button>
+                    <Button onPress={fetchPrayerData}>Retry</Button>
                 </View>
             ) : (
                 <View style={styles.listContainer}>
@@ -163,7 +163,7 @@ const PrayerScreen = () => {
             <View style={styles.section}>
                 <Card style={[styles.card, { backgroundColor: theme.colors.primaryContainer }]}>
                     <Card.Title
-                        title="Dua de l'Iftar"
+                        title="Iftar Dua"
                         right={(props) => <IconButton {...props} icon="share-variant" onPress={onShareDua} />}
                     />
                     <Card.Content>
@@ -172,6 +172,9 @@ const PrayerScreen = () => {
                         </Text>
                         <Text variant="bodyMedium" style={{ textAlign: 'center', fontStyle: 'italic', marginBottom: 5 }}>
                             "Dhahaba al-zama'u wabtallat al-'uruq wa thabata al-ajru in sha Allah."
+                        </Text>
+                        <Text variant="bodySmall" style={{ textAlign: 'center', color: '#555' }}>
+                            The thirst is gone, the veins are moistened and the reward is confirmed, if Allah wills.
                         </Text>
                         <Text variant="labelSmall" style={{ textAlign: 'right', marginTop: 10, color: theme.colors.primary }}>
                             Abu Dawud: 2358

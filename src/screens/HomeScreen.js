@@ -2,14 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ImageBackground, ScrollView, RefreshControl } from 'react-native';
 import { Text, Card, Button, IconButton, useTheme, ActivityIndicator } from 'react-native-paper';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { enUS } from 'date-fns/locale';
 import moment from 'moment-hijri';
-import 'moment/locale/fr';
+import 'moment/locale/en-gb';
 import CountdownTimer from '../components/CountdownTimer';
 import { LocationService } from '../services/LocationService';
 import { PrayerService } from '../services/PrayerService';
 
-moment.locale('fr');
+moment.locale('en');
 
 const HomeScreen = () => {
     const theme = useTheme();
@@ -20,8 +20,7 @@ const HomeScreen = () => {
     const [sahurTime, setSahurTime] = useState('-');
     const [city, setCity] = useState('...');
 
-    // Ramadan 2026 starts approx Feb 18, 2026. 
-    // Ideally this should be fetched from the API (Calendar Service), but for the countdown widget, a fixed date is often acceptable until confirmed.
+    // Ramadan 2026 starts approx Feb 18, 2026.
     const nextRamadan = new Date('2026-02-18T00:00:00');
 
     useEffect(() => {
@@ -69,7 +68,7 @@ const HomeScreen = () => {
             }
 
             if (!next) {
-                // If all passed, next is Fajr tomorrow (logic simplified for display)
+                // If all passed, next is Fajr tomorrow
                 next = { name: 'Fajr', time: prayers[0].time };
             }
             setNextPrayer(next);
@@ -82,7 +81,7 @@ const HomeScreen = () => {
     };
 
     const hijriDate = moment().format('iD iMMMM iYYYY');
-    const gregorianDate = format(currentTime, 'EEEE d MMMM yyyy', { locale: fr });
+    const gregorianDate = format(currentTime, 'EEEE d MMMM yyyy', { locale: enUS });
 
     return (
         <ScrollView
@@ -114,7 +113,7 @@ const HomeScreen = () => {
                     {nextPrayer && (
                         <View style={styles.nextPrayerBadge}>
                             <Text style={{ color: '#004d00', fontWeight: 'bold' }}>
-                                Prochaine: {nextPrayer.name} à {nextPrayer.time}
+                                Next: {nextPrayer.name} at {nextPrayer.time}
                             </Text>
                         </View>
                     )}
@@ -124,7 +123,7 @@ const HomeScreen = () => {
             {/* Countdown Section */}
             <View style={styles.section}>
                 <Text variant="titleMedium" style={{ textAlign: 'center', marginBottom: 10, color: theme.colors.primary }}>
-                    Compte à rebours jusqu'au Ramadan
+                    Countdown to Ramadan
                 </Text>
                 <Card style={styles.card}>
                     <Card.Content>
@@ -154,17 +153,17 @@ const HomeScreen = () => {
             {/* Daily Dua Teaser */}
             <View style={styles.section}>
                 <Card style={[styles.card, { backgroundColor: theme.colors.primaryContainer }]}>
-                    <Card.Title title="Dua du jour" subtitle="Invocation recommandée" left={(props) => <IconButton {...props} icon="book-open-page-variant" />} />
+                    <Card.Title title="Dua of the Day" subtitle="Recommended Invocation" left={(props) => <IconButton {...props} icon="book-open-page-variant" />} />
                     <Card.Content>
                         <Text variant="bodyLarge" style={{ fontStyle: 'italic', textAlign: 'center', marginVertical: 10 }}>
                             "Dhahaba al-zama'u wabtallat al-'uruq wa thabata al-ajru in sha Allah."
                         </Text>
                         <Text variant="bodyMedium" style={{ textAlign: 'center' }}>
-                            La soif est partie, les veines sont humidifiées et la récompense est assurée si Allah le veut.
+                            The thirst is gone, the veins are moistened and the reward is confirmed, if Allah wills.
                         </Text>
                     </Card.Content>
                     <Card.Actions style={{ justifyContent: 'flex-end' }}>
-                        <Button textColor={theme.colors.primary}>Voir plus</Button>
+                        <Button textColor={theme.colors.primary}>See more</Button>
                     </Card.Actions>
                 </Card>
             </View>

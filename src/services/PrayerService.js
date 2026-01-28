@@ -3,6 +3,13 @@ import { format, addMonths, startOfMonth, endOfMonth, eachDayOfInterval } from '
 
 const BASE_URL = 'https://api.aladhan.com/v1';
 
+// Helper to normalize DD-MM-YYYY to remove leading zeros for comparison
+const normalizeDate = (d) => {
+    if (!d) return '';
+    const parts = d.split('-');
+    return parts.map(p => parseInt(p, 10)).join('-');
+};
+
 export const PrayerService = {
 
     /**
@@ -49,7 +56,8 @@ export const PrayerService = {
      * Then we fetch the calendar for that month.
      */
     getRamadanCalendar: async (latitude, longitude, method, year = 1447) => {
-        const cacheKey = `ramadan_${year}_${latitude.toFixed(2)}_${longitude.toFixed(2)}`;
+        // Updated cache key to force refresh for the fix
+        const cacheKey = `ramadan_${year}_${latitude.toFixed(2)}_${longitude.toFixed(2)}_v3`;
 
         // 1. Try Cache
         try {
@@ -67,22 +75,16 @@ export const PrayerService = {
         try {
             // Step 1: Get Ramadan Gregorian start/end dates for the specified Hijri year
             const ramadanMonth = 9;
-            const correction = method === 21 ? 1 : 0; // Morocco adjustment often +1
-
             const response = await fetch(
-                `${BASE_URL}/hToGCalendar/${ramadanMonth}/${year}?method=${method}&adjustment=${correction}`
+                `${BASE_URL}/hToGCalendar/${ramadanMonth}/${year}`
             );
             const data = await response.json();
 
             if (data.code !== 200) throw new Error("Failed to fetch Ramadan days mapping");
 
-            // data.data is an array of days for Ramadan.
-            // However, this endpoint ONLY returns the mapping (Hijri <-> Greg). It DOES NOT return prayer times for coordinates.
-            // We need prayer times.
+            const days = data.data; // Array of days
+            if (!days || days.length === 0) throw new Error("No Ramadan days found");
 
-            // Optimization: Instead of 30 calls, we identify the Gregorian months involved.
-            // Ramadan usually spans 2 Gregorian months.
-            const days = data.data; // Array of objects
             const gregorianDates = days.map(d => d.gregorian);
 
             // Get unique Month/Year combinations from the Gregorian dates
@@ -101,9 +103,8 @@ export const PrayerService = {
             let allPrayerDays = [];
 
             for (const m of monthsToFetch) {
-                const calResp = await fetch(
-                    `${BASE_URL}/calendar/${m.year}/${m.month}?latitude=${latitude}&longitude=${longitude}&method=${method}`
-                );
+                const calUrl = `${BASE_URL}/calendar/${m.year}/${m.month}?latitude=${latitude}&longitude=${longitude}&method=${method}`;
+                const calResp = await fetch(calUrl);
                 const calJson = await calResp.json();
                 if (calJson.code === 200) {
                     allPrayerDays = [...allPrayerDays, ...calJson.data];
@@ -113,8 +114,10 @@ export const PrayerService = {
             // Step 3: Merge Prayer Times with Ramadan Days
             // Structure final array: { hijriDate, gregorianDate, timings }
             const finalRamadanCalendar = days.map(ramadanDay => {
-                // Find matching Gregorian day in values fetched
-                const match = allPrayerDays.find(p => p.date.gregorian.date === ramadanDay.gregorian.date);
+                // Normalize both dates to ensure matching works even if format differs slightly (01-02-2026 vs 1-2-2026)
+                const targetDate = normalizeDate(ramadanDay.gregorian.date);
+
+                const match = allPrayerDays.find(p => normalizeDate(p.date.gregorian.date) === targetDate);
 
                 if (match) {
                     return {
@@ -124,6 +127,8 @@ export const PrayerService = {
                         meta: match.meta
                     };
                 }
+                // If no match found, we ideally shouldn't drop it, but we lack timings.
+                // However, with correct fetching, match SHOULD exist.
                 return null;
             }).filter(d => d !== null);
 

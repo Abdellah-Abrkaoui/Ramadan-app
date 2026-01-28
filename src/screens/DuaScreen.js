@@ -5,34 +5,34 @@ import { Text, Card, IconButton, Chip, useTheme, FAB } from 'react-native-paper'
 const DUAS = [
     {
         id: 1,
-        title: "Dua d'ouverture du jeûne (Iftar)",
+        title: "Iftar Dua",
         arabic: "اللهم لك صمت وعلى رزقك أفطرت",
         pronunciation: "Allahumma laka sumtu wa 'ala rizqika aftartu",
-        translation: "Ô Allah ! C'est pour Toi que j'ai jeûné et c'est avec Ta subsistance que j'ai rompu mon jeûne.",
+        translation: "O Allah! I fasted for You and I believe in You and I put my trust in You and I break my fast with Your sustenance.",
         category: 'Iftar'
     },
     {
         id: 2,
-        title: "Pour demander pardon",
+        title: "Dua for Forgiveness",
         arabic: "اللهم إنك عفو تحب العفو فاعف عني",
         pronunciation: "Allahumma innaka 'afuwwun tuhibbul 'afwa fa'fu 'anni",
-        translation: "Ô Allah ! Tu es Pardonneur et Tu aimes le pardon, alors pardonne-moi.",
-        category: 'Nuit du Destin'
+        translation: "O Allah, You are Forgiving and love forgiveness, so forgive me.",
+        category: 'Laylat al-Qadr'
     },
     {
         id: 3,
-        title: "Dua avant de manger",
+        title: "Dua Before Eating",
         arabic: "باسم الله",
         pronunciation: "Bismillah",
-        translation: "Au nom d'Allah.",
-        category: 'Quotidien'
+        translation: "In the name of Allah.",
+        category: 'Daily'
     }
 ];
 
 const DuaScreen = () => {
     const theme = useTheme();
     const [favorites, setFavorites] = useState([]);
-    const [filter, setFilter] = useState('Tout');
+    const [filter, setFilter] = useState('All');
 
     const toggleFavorite = (id) => {
         if (favorites.includes(id)) {
@@ -52,7 +52,7 @@ const DuaScreen = () => {
         }
     };
 
-    const filteredDuas = filter === 'Favoris'
+    const filteredDuas = filter === 'Favorites'
         ? DUAS.filter(d => favorites.includes(d.id))
         : DUAS;
 
@@ -63,28 +63,28 @@ const DuaScreen = () => {
                 <View style={[styles.header, { backgroundColor: theme.colors.primaryContainer }]}>
                     <Image source={require('../../assets/dua_illustration.png')} style={styles.illustration} />
                     <Text variant="headlineSmall" style={{ marginTop: 10, color: theme.colors.onPrimaryContainer, fontWeight: 'bold' }}>
-                        Invocations & Dikr
+                        Duas & Dhikr
                     </Text>
                 </View>
 
                 {/* Filters */}
                 <View style={styles.filters}>
                     <Chip
-                        selected={filter === 'Tout'}
-                        onPress={() => setFilter('Tout')}
+                        selected={filter === 'All'}
+                        onPress={() => setFilter('All')}
                         style={styles.chip}
                         showSelectedOverlay
                     >
-                        Tout
+                        All
                     </Chip>
                     <Chip
-                        selected={filter === 'Favoris'}
-                        onPress={() => setFilter('Favoris')}
+                        selected={filter === 'Favorites'}
+                        onPress={() => setFilter('Favorites')}
                         style={styles.chip}
                         icon="heart"
                         showSelectedOverlay
                     >
-                        Favoris
+                        Favorites
                     </Chip>
                 </View>
 
@@ -118,7 +118,7 @@ const DuaScreen = () => {
                         </Card>
                     ))}
                     {filteredDuas.length === 0 && (
-                        <Text style={{ textAlign: 'center', marginTop: 20, color: 'gray' }}>Aucune invocation trouvée.</Text>
+                        <Text style={{ textAlign: 'center', marginTop: 20, color: 'gray' }}>No duas found.</Text>
                     )}
                 </View>
             </ScrollView>

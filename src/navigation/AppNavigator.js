@@ -15,21 +15,21 @@ export default function AppNavigator() {
             })}
         >
             <Tab.Screen
-                name="Accueil"
+                name="Home"
                 component={HomeScreen}
                 options={{
                     tabBarIcon: ({ color, size }) => <IconButton icon="home" iconColor={color} size={size} />
                 }}
             />
             <Tab.Screen
-                name="Calendrier"
+                name="Calendar"
                 component={CalendarScreen}
                 options={{
                     tabBarIcon: ({ color, size }) => <IconButton icon="calendar" iconColor={color} size={size} />
                 }}
             />
             <Tab.Screen
-                name="Prière"
+                name="Prayer"
                 component={PrayerScreen}
                 options={{
                     tabBarIcon: ({ color, size }) => <IconButton icon="clock" iconColor={color} size={size} />
@@ -43,8 +43,8 @@ export default function AppNavigator() {
                 }}
             />
             <Tab.Screen
-                name="Paramètres"
-                component={SettingsScreen} // Changed from Parametres to Paramètres for display name, usually component name is ASCII
+                name="Settings"
+                component={SettingsScreen}
                 options={{
                     tabBarIcon: ({ color, size }) => <IconButton icon="cog" iconColor={color} size={size} />
                 }}

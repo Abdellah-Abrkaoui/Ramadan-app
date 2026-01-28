@@ -11,51 +11,51 @@ const SettingsScreen = () => {
 
     const handleToggleTheme = () => {
         setIsDarkMode(!isDarkMode);
-        Alert.alert("Info", "Le changement de thème sera implémenté avec le Context.");
+        Alert.alert("Info", "Theme switching will be implemented with Context.");
     };
 
     return (
         <ScrollView style={[styles.container, { backgroundColor: theme.colors.background }]}>
             <View style={styles.header}>
                 <Avatar.Icon size={64} icon="cog" style={{ backgroundColor: theme.colors.primaryContainer }} color={theme.colors.primary} />
-                <Text variant="headlineMedium" style={{ marginTop: 10, fontWeight: 'bold', color: theme.colors.primary }}>Paramètres</Text>
+                <Text variant="headlineMedium" style={{ marginTop: 10, fontWeight: 'bold', color: theme.colors.primary }}>Settings</Text>
             </View>
 
             <List.Section>
-                <List.Subheader>Général</List.Subheader>
+                <List.Subheader>General</List.Subheader>
 
                 <List.Item
-                    title="Notifications de prière"
-                    description="Athan aux heures de prière"
+                    title="Prayer Notifications"
+                    description="Athan at prayer times"
                     left={props => <List.Icon {...props} icon="bell" />}
                     right={() => <Switch value={notificationsEnabled} onValueChange={setNotificationsEnabled} color={theme.colors.primary} />}
                 />
                 <Divider />
                 <List.Item
-                    title="Rappels Ramadan"
-                    description="Sahur, Iftar et Duas"
+                    title="Ramadan Reminders"
+                    description="Sahur, Iftar and Duas"
                     left={props => <List.Icon {...props} icon="calendar-clock" />}
                     right={() => <Switch value={ramadanReminders} onValueChange={setRamadanReminders} color={theme.colors.primary} />}
                 />
             </List.Section>
 
             <List.Section>
-                <List.Subheader>Personnalisation</List.Subheader>
+                <List.Subheader>Personalization</List.Subheader>
 
                 <List.Accordion
-                    title="Localisation"
-                    description="Paris, France (Calcul auto)"
+                    title="Location"
+                    description="Paris, France (Auto Calc)"
                     left={props => <List.Icon {...props} icon="map-marker" />}
                     expanded={expandedLocation}
                     onPress={() => setExpandedLocation(!expandedLocation)}>
-                    <List.Item title="Utiliser la position actuelle" left={props => <List.Icon {...props} icon="crosshairs-gps" />} />
-                    <List.Item title="Choisir manuellement" left={props => <List.Icon {...props} icon="city" />} />
+                    <List.Item title="Use current location" left={props => <List.Icon {...props} icon="crosshairs-gps" />} />
+                    <List.Item title="Select manually" left={props => <List.Icon {...props} icon="city" />} />
                 </List.Accordion>
 
                 <Divider />
 
                 <List.Item
-                    title="Thème sombre"
+                    title="Dark Mode"
                     left={props => <List.Icon {...props} icon="theme-light-dark" />}
                     right={() => <Switch value={isDarkMode} onValueChange={handleToggleTheme} color={theme.colors.primary} />}
                 />
@@ -63,35 +63,35 @@ const SettingsScreen = () => {
                 <Divider />
 
                 <List.Item
-                    title="Langue"
-                    description="Français"
+                    title="Language"
+                    description="English"
                     left={props => <List.Icon {...props} icon="translate" />}
-                    onPress={() => Alert.alert("Langue", "Choix de langue: Français, English, Arabe")}
+                    onPress={() => Alert.alert("Language", "Choice: English, French, Arabic")}
                 />
             </List.Section>
 
             <List.Section>
-                <List.Subheader>A propos</List.Subheader>
+                <List.Subheader>About</List.Subheader>
                 <List.Item
-                    title="Version de l'application"
+                    title="App Version"
                     description="1.0.0"
                     left={props => <List.Icon {...props} icon="information" />}
                 />
                 <List.Item
-                    title="Aide et Support"
+                    title="Help & Support"
                     left={props => <List.Icon {...props} icon="help-circle" />}
                     onPress={() => { }}
                 />
                 <List.Item
-                    title="Politique de confidentialité"
+                    title="Privacy Policy"
                     left={props => <List.Icon {...props} icon="shield-check" />}
                     onPress={() => { }}
                 />
             </List.Section>
 
             <View style={{ padding: 20 }}>
-                <Button mode="outlined" textColor="red" onPress={() => Alert.alert("Attention", "Réinitialiser toutes les données?")}>
-                    Réinitialiser les données
+                <Button mode="outlined" textColor="red" onPress={() => Alert.alert("Warning", "Reset all data?")}>
+                    Reset Data
                 </Button>
             </View>
         </ScrollView>

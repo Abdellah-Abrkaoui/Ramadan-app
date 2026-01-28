@@ -28,10 +28,10 @@ const CountdownTimer = ({ targetDate }) => {
 
     return (
         <View style={styles.container}>
-            <TimeBox value={timeLeft.days} label="Jours" />
-            <TimeBox value={timeLeft.hours} label="Heures" />
+            <TimeBox value={timeLeft.days} label="Days" />
+            <TimeBox value={timeLeft.hours} label="Hours" />
             <TimeBox value={timeLeft.minutes} label="Minutes" />
-            <TimeBox value={timeLeft.seconds} label="Secondes" />
+            <TimeBox value={timeLeft.seconds} label="Seconds" />
         </View>
     );
 };
