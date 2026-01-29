@@ -1,9 +1,20 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { HomeScreen, CalendarScreen, PrayerScreen, DuaScreen, SettingsScreen } from '../screens';
+import { createStackNavigator } from '@react-navigation/stack';
+import { HomeScreen, CalendarScreen, PrayerScreen, DuaScreen, SettingsScreen, DuaDetailScreen } from '../screens';
 import { IconButton } from 'react-native-paper';
 
 const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
+
+function DuaStackNavigator() {
+    return (
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="DuaMain" component={DuaScreen} />
+            <Stack.Screen name="DuaDetail" component={DuaDetailScreen} />
+        </Stack.Navigator>
+    );
+}
 
 export default function AppNavigator() {
     return (
@@ -37,7 +48,7 @@ export default function AppNavigator() {
             />
             <Tab.Screen
                 name="Dua"
-                component={DuaScreen}
+                component={DuaStackNavigator}
                 options={{
                     tabBarIcon: ({ color, size }) => <IconButton icon="book-open-variant" iconColor={color} size={size} />
                 }}
